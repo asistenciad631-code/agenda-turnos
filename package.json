@@ -1,0 +1,1 @@
+{"description":"Mini app de agenda de turnos para negocios que trabajan por agendamiento. Node.js sin dependencias.","engines":{"node":">=18"},"license":"MIT","main":"server.js","name":"agenda-turnos-web","scripts":{"start":"node server.js"},"version":"1.0.0"}
