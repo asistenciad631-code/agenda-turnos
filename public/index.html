@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda de Turnos</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ======================= VISTA DEL CLIENTE ======================= -->
+<main id="clientView">
+  <header class="brand">
+    <img id="bizLogo" class="logo hidden" alt="Logo del local">
+    <div id="bizLogoFallback" class="logo fallback">✂️</div>
+    <h1 id="bizName">Mi local</h1>
+    <p class="subtitle">Reservá tu turno en 3 pasos</p>
+  </header>
+
+  <div class="steps">
+    <span id="stepDot1" class="dot active">1 · Servicio</span>
+    <span id="stepDot2" class="dot">2 · Día y hora</span>
+    <span id="stepDot3" class="dot">3 · Tus datos</span>
+  </div>
+
+  <section id="step1" class="card">
+    <h2>1 · Elegí el servicio</h2>
+    <div id="serviceList" class="list"></div>
+  </section>
+
+  <section id="step2" class="card hidden">
+    <h2>2 · Elegí día y hora</h2>
+    <p id="chosenService" class="chosen"></p>
+    <label class="field">Día
+      <input type="date" id="dateInput">
+    </label>
+    <div id="slotGrid" class="slots"></div>
+    <p id="slotMsg" class="msg"></p>
+    <button class="btn ghost" id="backTo1">← Cambiar servicio</button>
+  </section>
+
+  <section id="step3" class="card hidden">
+    <h2>3 · Tus datos</h2>
+    <p id="summary" class="chosen"></p>
+    <label class="field">Tu nombre
+      <input type="text" id="clientName" placeholder="Ej.: María González" autocomplete="name">
+    </label>
+    <label class="field">Tu teléfono (WhatsApp)
+      <input type="tel" id="clientPhone" placeholder="Ej.: 0981 123 456" autocomplete="tel">
+    </label>
+    <p id="bookMsg" class="msg"></p>
+    <button class="btn primary" id="confirmBtn">Confirmar turno</button>
+    <button class="btn ghost" id="backTo2">← Cambiar día u hora</button>
+  </section>
+
+  <section id="doneView" class="card hidden center">
+    <div class="bigcheck">✅</div>
+    <h2>¡Turno confirmado!</h2>
+    <p id="doneSummary"></p>
+    <p>Para avisar al local, tocá este botón: se abre WhatsApp con el mensaje ya escrito.</p>
+    <a id="waBtn" class="btn whatsapp" target="_blank" rel="noopener">Avisar al local por WhatsApp</a>
+    <button class="btn ghost" id="againBtn">Hacer otra reserva</button>
+  </section>
+
+  <footer class="foot">
+    <button class="linklike" id="ownerLink">Panel del dueño</button>
+  </footer>
+</main>
+
+<!-- ======================= VISTA DEL DUEÑO ======================= -->
+<main id="ownerView" class="hidden">
+  <header class="brand small">
+    <h1>Panel del dueño</h1>
+    <p class="subtitle" id="ownerBizName"></p>
+  </header>
+
+  <section id="pinCard" class="card">
+    <h2 id="pinTitle">Ingresá tu PIN</h2>
+    <p id="pinHelp" class="msg"></p>
+    <label class="field">PIN (4 a 8 números)
+      <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" placeholder="••••">
+    </label>
+    <button class="btn primary" id="pinBtn">Entrar</button>
+    <button class="btn ghost" id="pinBack">← Volver a reservas</button>
+  </section>
+
+  <div id="panel" class="hidden">
+    <div class="tabs">
+      <button class="tab active" data-tab="agenda">Agenda <span id="notifBadge" class="badge hidden">0</span></button>
+      <button class="tab" data-tab="config">Configuración</button>
+    </div>
+
+    <section id="tab-agenda" class="card">
+      <h2>Avisos nuevos</h2>
+      <div id="notifList" class="list"></div>
+      <button class="btn ghost" id="markSeenBtn">Marcar avisos como vistos</button>
+      <h2>Reservas</h2>
+      <div id="bookingList" class="list"></div>
+      <h2>Bloquear un horario</h2>
+      <label class="field">Día <input type="date" id="blockDate"></label>
+      <label class="field">Hora <input type="time" id="blockTime" value="12:00"></label>
+      <label class="field">Duración (minutos) <input type="number" id="blockDuration" value="60" min="10" step="10"></label>
+      <button class="btn primary" id="blockBtn">Bloquear horario</button>
+      <div id="blockList" class="list"></div>
+    </section>
+
+    <section id="tab-config" class="card hidden">
+      <h2>Datos del local</h2>
+      <label class="field">Nombre del local <input type="text" id="cfgName"></label>
+      <label class="field">Logo del local (imagen)
+        <input type="file" id="cfgLogo" accept="image/*">
+      </label>
+      <img id="cfgLogoPreview" class="logo hidden" alt="Vista previa del logo">
+      <button class="btn ghost" id="cfgLogoRemove">Quitar logo</button>
+      <label class="field">WhatsApp del dueño (con código de país, ej. 595981123456)
+        <input type="tel" id="cfgWhatsapp" placeholder="5959...">
+      </label>
+      <label class="field">Rubro
+        <select id="cfgRubro">
+          <option value="barberia">Barbería</option>
+          <option value="manicura">Manicura / uñas</option>
+          <option value="odontologia">Odontología</option>
+          <option value="kinesiologia">Kinesiología</option>
+          <option value="otro">Otro</option>
+        </select>
+      </label>
+      <button class="btn ghost" id="applyRubroBtn">Cargar servicios de ejemplo del rubro</button>
+
+      <h2>Servicios</h2>
+      <div id="serviceEditor"></div>
+      <button class="btn ghost" id="addServiceBtn">+ Agregar servicio</button>
+
+      <h2>Horarios de atención</h2>
+      <div id="hoursEditor"></div>
+
+      <p id="cfgMsg" class="msg"></p>
+      <button class="btn primary" id="saveCfgBtn">Guardar configuración</button>
+    </section>
+
+    <button class="btn ghost" id="logoutBtn">Salir del panel</button>
+  </div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
